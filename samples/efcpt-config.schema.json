@@ -393,6 +393,10 @@
         "use-NodaTime": {
           "type": "boolean",
           "title": "Use NodaTime"
+        },
+        "use-pgvector": {
+          "type": "boolean",
+          "title": "Map pgvector vector types (postgres)"
         }
       }
     },

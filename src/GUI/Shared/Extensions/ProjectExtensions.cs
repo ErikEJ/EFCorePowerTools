@@ -170,7 +170,8 @@ internal static class ProjectExtensions
             options.UseHierarchyId,
             AdvancedOptions.Instance.DiscoverMultipleResultSets,
             options.Tables?.Exists(t => t.ObjectType == ObjectType.Procedure) ?? false,
-            options.CodeGenerationMode);
+            options.CodeGenerationMode,
+            options.UsePgvector);
 
         await IsInstalledAsync(project, neededPackages);
 
