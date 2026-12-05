@@ -167,6 +167,11 @@
                       Style="{StaticResource MarginCheckBlockStyle}"
                       TabIndex="24" />
 
+                    <CheckBox Content="Map pgvector types (PostgreSQL)"
+                      IsChecked="{Binding Model.MapPgvectorTypes}"
+                      Style="{StaticResource MarginCheckBlockStyle}"
+                      TabIndex="25" />
+
                 </StackPanel>
             </GroupBox>
 

@@ -682,6 +682,7 @@ internal class ReverseEngineerHandler
             MapSpatialTypes = options.UseSpatial,
             MapHierarchyId = options.UseHierarchyId,
             MapNodaTimeTypes = options.UseNodaTime,
+            MapPgvectorTypes = options.UsePgvector,
             UseBoolPropertiesWithoutDefaultSql = options.UseBoolPropertiesWithoutDefaultSql,
             UseNullableReferences = options.UseNullableReferences,
             UseNoObjectFilter = options.UseNoObjectFilter,
@@ -740,6 +741,7 @@ internal class ReverseEngineerHandler
         options.UseSpatial = modelingOptionsResult.Payload.MapSpatialTypes;
         options.UseHierarchyId = modelingOptionsResult.Payload.MapHierarchyId;
         options.UseNodaTime = modelingOptionsResult.Payload.MapNodaTimeTypes;
+        options.UsePgvector = modelingOptionsResult.Payload.MapPgvectorTypes;
         options.UseDbContextSplitting = modelingOptionsResult.Payload.UseDbContextSplitting;
         options.IncludeConnectionString = modelingOptionsResult.Payload.IncludeConnectionString;
         options.SelectedToBeGenerated = modelingOptionsResult.Payload.SelectedToBeGenerated;

@@ -30,6 +30,7 @@ public class ModelingOptionsModel : INotifyPropertyChanged
     private bool mapSpatialTypes;
     private bool mapHierarchyId;
     private bool mapNodaTimeTypes;
+    private bool mapPgvectorTypes;
     private bool useEf6Pluralizer;
     private bool useBoolPropertiesWithoutDefaultSql;
     private bool useNullableReferences;
@@ -457,6 +458,25 @@ public class ModelingOptionsModel : INotifyPropertyChanged
             }
 
             mapNodaTimeTypes = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool MapPgvectorTypes
+    {
+        get
+        {
+            return mapPgvectorTypes;
+        }
+
+        set
+        {
+            if (value == mapPgvectorTypes)
+            {
+                return;
+            }
+
+            mapPgvectorTypes = value;
             OnPropertyChanged();
         }
     }

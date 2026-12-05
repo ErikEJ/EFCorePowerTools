@@ -1,10 +1,15 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Scaffolding;
 using Microsoft.EntityFrameworkCore.Scaffolding.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using RevEng.Common;
+using RevEng.Common.Cli;
+using RevEng.Common.Cli.Configuration;
 using RevEng.Core;
 using Xunit;
 
@@ -50,6 +55,26 @@ namespace UnitTests
             var pgvector = Assert.Single(with, p => p.PackageId == "Pgvector.EntityFrameworkCore");
             Assert.Equal("Vector", pgvector.UseMethodName);
             Assert.False(pgvector.IsMainProviderPackage);
+        }
+
+        [Theory]
+        [InlineData("{}", false)]
+        [InlineData("{\"type-mappings\":{\"use-pgvector\":false}}", false)]
+        [InlineData("{\"type-mappings\":{\"use-pgvector\":true}}", true)]
+        public void CliConfigOptionIsMapped(string cliJson, bool expected)
+        {
+            var config = JsonSerializer.Deserialize<CliConfig>(cliJson);
+
+            var commandOptions = config.ToCommandOptions(
+                "Host=localhost;Database=test",
+                DatabaseType.Npgsql,
+                AppContext.BaseDirectory,
+                isDacpac: false,
+                Path.Combine(AppContext.BaseDirectory, "pgvector.efcpt-config.json"),
+                "efpt.renaming.json");
+
+            Assert.Equal(expected, commandOptions.UsePgvector);
+            Assert.Equal(expected, JsonSerializer.Deserialize<CliConfig>(JsonSerializer.Serialize(config)).TypeMappings?.UsePgvector ?? false);
         }
 
         private static Microsoft.EntityFrameworkCore.Metadata.IEntityType Scaffold(bool usePgvector, List<string> warnings)

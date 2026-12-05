@@ -82,7 +82,8 @@
      "use-DateOnly-TimeOnly": false,
      "use-HierarchyId": false,
      "use-spatial": false,
-     "use-NodaTime": false
+     "use-NodaTime": false,
+     "use-pgvector": false
   },
   "replacements":
    {
