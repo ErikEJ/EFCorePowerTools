@@ -12,6 +12,7 @@ using Xunit;
 
 namespace UnitTests
 {
+    [Collection("Dacpac")]
     public class DacpacTest
     {
         private const string SqlServerSparseAnnotation = "SqlServer:Sparse";
