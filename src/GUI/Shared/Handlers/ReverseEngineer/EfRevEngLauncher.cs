@@ -85,6 +85,7 @@ public class EfRevEngLauncher
             UseHierarchyId = options.UseHierarchyId,
             UseDbContextSplitting = options.UseDbContextSplitting,
             UseNodaTime = options.UseNodaTime,
+            UsePgvector = options.UsePgvector,
             UseBoolPropertiesWithoutDefaultSql = options.UseBoolPropertiesWithoutDefaultSql,
             UseNullableReferences = options.UseNullableReferences,
             UseNoObjectFilter = options.UseNoObjectFilter,

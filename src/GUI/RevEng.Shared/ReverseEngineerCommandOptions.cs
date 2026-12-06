@@ -75,6 +75,8 @@ public class ReverseEngineerCommandOptions
 
     public bool UseNodaTime { get; set; }
 
+    public bool UsePgvector { get; set; }
+
     public bool UseBoolPropertiesWithoutDefaultSql { get; set; }
 
     public bool UseNullableReferences { get; set; }

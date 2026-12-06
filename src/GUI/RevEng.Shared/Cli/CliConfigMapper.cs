@@ -85,6 +85,7 @@ public static class CliConfigMapper
             UseSpatial = typeMappings.UseSpatial,
             UseHierarchyId = typeMappings.UseHierarchyId,
             UseNodaTime = typeMappings.UseNodaTime,
+            UsePgvector = typeMappings.UsePgvector,
             UseBoolPropertiesWithoutDefaultSql = config.CodeGeneration.RemoveDefaultSqlFromBoolProperties,
             UseNoNavigations = config.CodeGeneration.UseNoNavigationsPreview,
             RunCleanup = config.CodeGeneration.SoftDeleteObsoleteFiles,

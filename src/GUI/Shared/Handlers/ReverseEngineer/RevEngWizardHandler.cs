@@ -893,6 +893,7 @@ public class RevEngWizardHandler : IReverseEngineerBll
             MapSpatialTypes = options.UseSpatial,
             MapHierarchyId = options.UseHierarchyId,
             MapNodaTimeTypes = options.UseNodaTime,
+            MapPgvectorTypes = options.UsePgvector,
             UseBoolPropertiesWithoutDefaultSql = options.UseBoolPropertiesWithoutDefaultSql,
             UseNullableReferences = options.UseNullableReferences,
             UseNoObjectFilter = options.UseNoObjectFilter,
@@ -968,6 +969,7 @@ public class RevEngWizardHandler : IReverseEngineerBll
         options.UseSpatial = modelingOptionsResult.MapSpatialTypes;
         options.UseHierarchyId = modelingOptionsResult.MapHierarchyId;
         options.UseNodaTime = modelingOptionsResult.MapNodaTimeTypes;
+        options.UsePgvector = modelingOptionsResult.MapPgvectorTypes;
         options.UseDbContextSplitting = modelingOptionsResult.UseDbContextSplitting;
         options.IncludeConnectionString = modelingOptionsResult.IncludeConnectionString;
         options.SelectedToBeGenerated = modelingOptionsResult.SelectedToBeGenerated;

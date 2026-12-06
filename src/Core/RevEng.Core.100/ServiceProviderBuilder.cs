@@ -24,6 +24,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Design.Internal;
 using Oracle.EntityFrameworkCore.Design.Internal;
+using Pgvector.EntityFrameworkCore;
 #if !CORE100
 using Pomelo.EntityFrameworkCore.MySql.Design.Internal;
 #endif
@@ -206,6 +207,12 @@ public static class ServiceProviderBuilder
         {
             var spatial = new NpgsqlNetTopologySuiteDesignTimeServices();
             spatial.ConfigureDesignTimeServices(serviceCollection);
+        }
+
+        if (options.UsePgvector)
+        {
+            var pgvector = new VectorDesignTimeServices();
+            pgvector.ConfigureDesignTimeServices(serviceCollection);
         }
     }
 

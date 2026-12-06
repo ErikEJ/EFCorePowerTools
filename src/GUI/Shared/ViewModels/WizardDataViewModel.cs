@@ -697,6 +697,7 @@ public class WizardDataViewModel : ViewModelBase, IWizardViewModel
         Model.MapSpatialTypes = presets.MapSpatialTypes;
         Model.MapHierarchyId = presets.MapHierarchyId;
         Model.MapNodaTimeTypes = presets.MapNodaTimeTypes;
+        Model.MapPgvectorTypes = presets.MapPgvectorTypes;
         Model.UseEf6Pluralizer = presets.UseEf6Pluralizer;
         Model.UseBoolPropertiesWithoutDefaultSql = presets.UseBoolPropertiesWithoutDefaultSql;
         Model.UseNoDefaultConstructor = presets.UseNoDefaultConstructor;
@@ -754,6 +755,7 @@ public class WizardDataViewModel : ViewModelBase, IWizardViewModel
         Model.MapSpatialTypes = advancedModelingOptionsResult.Payload.MapSpatialTypes;
         Model.MapHierarchyId = advancedModelingOptionsResult.Payload.MapHierarchyId;
         Model.MapNodaTimeTypes = advancedModelingOptionsResult.Payload.MapNodaTimeTypes;
+        Model.MapPgvectorTypes = advancedModelingOptionsResult.Payload.MapPgvectorTypes;
         Model.UseEf6Pluralizer = advancedModelingOptionsResult.Payload.UseEf6Pluralizer;
         Model.UseBoolPropertiesWithoutDefaultSql = advancedModelingOptionsResult.Payload.UseBoolPropertiesWithoutDefaultSql;
         Model.UseNoDefaultConstructor = advancedModelingOptionsResult.Payload.UseNoDefaultConstructor;

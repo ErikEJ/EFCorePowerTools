@@ -19,4 +19,8 @@ public class TypeMappings
     [JsonPropertyOrder(40)]
     [JsonPropertyName("use-spatial")]
     public bool UseSpatial { get; set; }
+
+    [JsonPropertyOrder(50)]
+    [JsonPropertyName("use-pgvector")]
+    public bool UsePgvector { get; set; }
 }

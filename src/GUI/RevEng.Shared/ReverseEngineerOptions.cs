@@ -81,6 +81,8 @@ public class ReverseEngineerOptions
 
     public bool UseNodaTime { get; set; }
 
+    public bool UsePgvector { get; set; }
+
     public bool FilterSchemas { get; set; }
 
     public bool UseBoolPropertiesWithoutDefaultSql { get; set; }

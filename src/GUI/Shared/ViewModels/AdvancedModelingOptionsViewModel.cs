@@ -32,6 +32,7 @@ public class AdvancedModelingOptionsViewModel : ViewModelBase, IAdvancedModeling
         Model.MapSpatialTypes = presets.MapSpatialTypes;
         Model.MapHierarchyId = presets.MapHierarchyId;
         Model.MapNodaTimeTypes = presets.MapNodaTimeTypes;
+        Model.MapPgvectorTypes = presets.MapPgvectorTypes;
         Model.UseEf6Pluralizer = presets.UseEf6Pluralizer;
         Model.UseBoolPropertiesWithoutDefaultSql = presets.UseBoolPropertiesWithoutDefaultSql;
         Model.UseNoDefaultConstructor = presets.UseNoDefaultConstructor;
