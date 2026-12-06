@@ -1067,23 +1067,17 @@ LEFT JOIN [sys].[default_constraints] AS [dc] ON [c].[object_id] = [dc].[parent_
         return dataTypeName;
     }
 
-    // sys.tables has no temporal_type column before SQL Server 2016 (compatibility level 130).
-    internal static string GetIndexTablesAndViewsCte(bool supportsTemporalTable)
-        => $"""
+    private void GetIndexes(DbConnection connection, IReadOnlyList<DatabaseTable> tables, string tableFilter)
+    {
+        using var command = connection.CreateCommand();
+        var commandText = $"""
 WITH [TablesAndViews] AS (
-    SELECT [object_id], [schema_id], [name], [type], [is_ms_shipped], {(supportsTemporalTable ? "[temporal_type]" : "0 AS [temporal_type]")}
+    SELECT [object_id], [schema_id], [name], [type], [is_ms_shipped], {(SupportsTemporalTable ? "[temporal_type]" : "0 AS [temporal_type]")}
     FROM [sys].[tables]
     UNION ALL
     SELECT [object_id], [schema_id], [name], [type], [is_ms_shipped], 0 AS [temporal_type]
     FROM [sys].[views]
 )
-""";
-
-    private void GetIndexes(DbConnection connection, IReadOnlyList<DatabaseTable> tables, string tableFilter)
-    {
-        using var command = connection.CreateCommand();
-        var commandText = $"""
-{GetIndexTablesAndViewsCte(SupportsTemporalTable)}
 SELECT
     SCHEMA_NAME([t].[schema_id]) AS [table_schema],
     [t].[name] AS [table_name],
