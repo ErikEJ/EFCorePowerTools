@@ -1072,7 +1072,7 @@ LEFT JOIN [sys].[default_constraints] AS [dc] ON [c].[object_id] = [dc].[parent_
         using var command = connection.CreateCommand();
         var commandText = $"""
 WITH [TablesAndViews] AS (
-    SELECT [object_id], [schema_id], [name], [type], [is_ms_shipped], [temporal_type]
+    SELECT [object_id], [schema_id], [name], [type], [is_ms_shipped], {(SupportsTemporalTable ? "[temporal_type]" : "0 AS [temporal_type]")}
     FROM [sys].[tables]
     UNION ALL
     SELECT [object_id], [schema_id], [name], [type], [is_ms_shipped], 0 AS [temporal_type]
