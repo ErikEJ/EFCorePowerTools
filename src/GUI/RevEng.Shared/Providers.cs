@@ -104,7 +104,7 @@ public static class Providers
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0072:Add missing cases", Justification = "Waiting for EF Core 11")]
-    public static List<NuGetPackage> GetNeededPackages(DatabaseType databaseType, bool useSpatial, bool useNodaTime, bool useHierarchyId, bool discoverMultipleResultSets, bool hasProcedures, CodeGenerationMode codeGenerationMode, bool usePgvector = false)
+    public static List<NuGetPackage> GetNeededPackages(DatabaseType databaseType, bool useSpatial, bool useNodaTime, bool useHierarchyId, bool discoverMultipleResultSets, bool hasProcedures, CodeGenerationMode codeGenerationMode, bool usePgvector)
     {
         // Update versions here when adding provider and other updates
         var packages = new List<NuGetPackage>();

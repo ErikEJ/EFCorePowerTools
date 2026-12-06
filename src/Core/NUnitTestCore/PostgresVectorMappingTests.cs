@@ -48,7 +48,7 @@ namespace UnitTests
         [Fact]
         public void PgvectorPackageIsNeededOnlyWhenEnabled()
         {
-            var without = Providers.GetNeededPackages(DatabaseType.Npgsql, false, false, false, false, false, CodeGenerationMode.EFCore10);
+            var without = Providers.GetNeededPackages(DatabaseType.Npgsql, false, false, false, false, false, CodeGenerationMode.EFCore10, usePgvector: false);
             var with = Providers.GetNeededPackages(DatabaseType.Npgsql, false, false, false, false, false, CodeGenerationMode.EFCore10, usePgvector: true);
 
             Assert.DoesNotContain(without, p => p.PackageId == "Pgvector.EntityFrameworkCore");

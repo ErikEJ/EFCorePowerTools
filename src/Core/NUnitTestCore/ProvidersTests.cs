@@ -33,8 +33,8 @@ namespace UnitTests
 
             foreach (var databaseType in databaseTypes)
             {
-                var expected = Providers.GetNeededPackages(databaseType, true, true, true, true, true, CodeGenerationMode.EFCore10);
-                var actual = Providers.GetNeededPackages(databaseType, true, true, true, true, true, options.CodeGenerationMode);
+                var expected = Providers.GetNeededPackages(databaseType, true, true, true, true, true, CodeGenerationMode.EFCore10, usePgvector: false);
+                var actual = Providers.GetNeededPackages(databaseType, true, true, true, true, true, options.CodeGenerationMode, usePgvector: false);
 
                 Assert.NotEmpty(actual);
                 Assert.Equal(
@@ -75,7 +75,8 @@ namespace UnitTests
                 useHierarchyId: false,
                 discoverMultipleResultSets: false,
                 hasProcedures: false,
-                CodeGenerationMode.EFCore10);
+                CodeGenerationMode.EFCore10,
+                usePgvector: false);
 
             var nodaTimePackage = packages.Single(p => p.PackageId == "EntityFrameworkCore.Sqlite.NodaTime");
 
