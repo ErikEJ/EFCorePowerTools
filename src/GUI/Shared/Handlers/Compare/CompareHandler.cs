@@ -66,7 +66,7 @@ namespace EFCorePowerTools.Handlers.Compare
                         return;
                     }
 
-                    if (version.Major != 10)
+                    if (version.Major != 10 && version.Major != 11)
                     {
                         VSHelper.ShowError(CompareLocale.VersionSupported);
                         return;
@@ -76,6 +76,10 @@ namespace EFCorePowerTools.Handlers.Compare
                     if (version.Major == 10)
                     {
                         nugetHelper.InstallPackage("EfCore.SchemaCompare", project, new NuGetVersion(10, 0, 0));
+                    }
+                    else if (version.Major == 11)
+                    {
+                        nugetHelper.InstallPackage("ErikEJ.EfCore.SchemaCompare", project, new NuGetVersion(11, 0, 0));
                     }
 
                     VSHelper.ShowError(CompareLocale.InstallingEfCoreSchemaCompare);
