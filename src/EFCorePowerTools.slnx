@@ -13,6 +13,9 @@
     <Project Path="Core/efpt100.core/efpt100.core.csproj">
       <Build Solution="Release|*" Project="false" />
     </Project>
+    <Project Path="Core/efpt110.core/efpt110.core.csproj">
+      <Build Solution="Release|*" Project="false" />
+    </Project>
   </Folder>
   <Folder Name="/Packages/">
     <Project Path="Nupkg/ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac/ErikEJ.EntityFrameworkCore.10.SqlServer.Dacpac.csproj" />

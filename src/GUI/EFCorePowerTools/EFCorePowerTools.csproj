@@ -197,6 +197,10 @@
       <Link>efpt100.exe.zip</Link>
       <IncludeInVSIX>true</IncludeInVSIX>
     </Content>
+    <Content Include="..\lib\efpt110.exe.zip">
+      <Link>efpt110.exe.zip</Link>
+      <IncludeInVSIX>true</IncludeInVSIX>
+    </Content>
     <Content Include="msbuild.sdk.sqlproj.templates.4.4.0.nupkg">
       <IncludeInVSIX>true</IncludeInVSIX>
     </Content>
