@@ -7,15 +7,18 @@ Always reference these instructions first and fallback to search or bash command
 ## Working Effectively
 
 ### Prerequisites and Setup
-- **CRITICAL**: The CLI and reverse-engineering projects require the .NET 10 SDK.
+- **CRITICAL**: The CLI and reverse-engineering projects require the .NET 10 SDK; the EF Core 11 model helper requires the .NET 11 SDK.
 - Projects requiring .NET 10: `RevEng.Core.100`, `efreveng100`, `efcpt.10`, `efpt100.core` (will fail with .NET 8 SDK)
-- The CLI and reverse-engineering tool target EF Core 10.
+- `efpt110.core` targets EF Core 11 and requires .NET 11.
 
 ### Build and Test the Repository
 - Navigate to repository root: `cd /home/runner/work/EFCorePowerTools/EFCorePowerTools`
 - **Building CLI and reverse-engineering tools (EF Core 10)**:
   - `dotnet build src/Core/efcpt.10/efcpt.10.csproj` -- takes 15-20 seconds from clean. NEVER CANCEL. Set timeout to 60+ seconds.
   - `dotnet build src/Core/efreveng100/efreveng100.csproj` -- takes 10-15 seconds from clean. NEVER CANCEL. Set timeout to 60+ seconds.
+- **Building the EF Core 11 model helper**:
+  - `dotnet build src/Core/efpt110.core/efpt110.core.csproj`
+  - Run `src/Core/efpt110.core/Build110CmdlineTool.cmd` to build and copy `efpt110.exe.zip` into `src/GUI/lib` for VSIX consumption.
 - **Running tests**:
   - `dotnet test src/Core/NUnitTestCore/NUnitTestCore.csproj` -- EF Core 10 core and CLI tests (258 tests).
   - NEVER CANCEL; set timeout to 120+ seconds.

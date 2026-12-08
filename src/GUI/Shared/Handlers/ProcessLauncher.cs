@@ -231,11 +231,14 @@ namespace EFCorePowerTools.Handlers
             Debug.Assert(toDir != null, nameof(toDir) + " != null");
 
             var versionInfo = await project.ContainsEfCoreDesignReferenceAsync();
-            if (string.IsNullOrEmpty(versionInfo.Item2)
-                || !versionInfo.Item2.StartsWith("10.", StringComparison.OrdinalIgnoreCase))
+            var tool = versionInfo.Item2 switch
             {
-                throw new NotSupportedException($"EF Core {versionInfo.Item2} is no longer supported. Use EF Core 10.");
-            }
+                string version when version.StartsWith("10.", StringComparison.OrdinalIgnoreCase)
+                    => ("efpt100.exe.zip", RevEng.Common.CodeGenerationMode.EFCore10),
+                string version when version.StartsWith("11.", StringComparison.OrdinalIgnoreCase)
+                    => ("efpt110.exe.zip", RevEng.Common.CodeGenerationMode.EFCore11),
+                _ => throw new NotSupportedException($"EF Core {versionInfo.Item2} is not supported. Use EF Core 10 or 11."),
+            };
 
             if (Directory.Exists(toDir))
             {
@@ -243,7 +246,7 @@ namespace EFCorePowerTools.Handlers
             }
 
             Directory.CreateDirectory(toDir);
-            ExtractTool(toDir, fromDir, "efpt100.exe.zip", RevEng.Common.CodeGenerationMode.EFCore10);
+            ExtractTool(toDir, fromDir, tool.Item1, tool.Item2);
 
             return toDir;
         }

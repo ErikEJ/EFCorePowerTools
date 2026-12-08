@@ -180,7 +180,11 @@ internal static class ProjectExtensions
 
     public static async Task<Tuple<bool, string>> ContainsEfSchemaCompareReferenceAsync(this Project project)
     {
-        return await ContainsReferenceAsync(project, "EfCore.SchemaCompare");
+        var result = await ContainsReferenceAsync(project, "EfCore.SchemaCompare");
+
+        return result.Item1
+            ? result
+            : await ContainsReferenceAsync(project, "ErikEJ.EfCore.SchemaCompare");
     }
 
     public static async Task<Tuple<bool, string>> ContainsEfCoreDesignReferenceAsync(this Project project)
