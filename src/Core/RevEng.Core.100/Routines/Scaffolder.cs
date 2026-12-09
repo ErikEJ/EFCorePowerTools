@@ -94,7 +94,11 @@ public class Scaffolder
 
         foreach (var property in resultElements.OrderBy(e => e.Ordinal))
         {
-            var propertyNameAndAttribute = ScaffoldHelper.GeneratePropertyName(property.Name, Code, usePascalCase);
+            var propertyNameAndAttribute = string.IsNullOrEmpty(property.NewName)
+                ? ScaffoldHelper.GeneratePropertyName(property.Name, Code, usePascalCase)
+                : new Tuple<string, string>(
+                    property.NewName,
+                    property.NewName.Equals(property.Name, StringComparison.Ordinal) ? null : $"[Column(\"{property.Name}\")]");
 
             if (property.StoreType == "decimal" && useDecimalDataAnnotation)
             {

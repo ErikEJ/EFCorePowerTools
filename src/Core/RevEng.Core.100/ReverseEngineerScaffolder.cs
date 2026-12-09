@@ -280,7 +280,7 @@ public class ReverseEngineerScaffolder : IReverseEngineerScaffolder
         return new SavedModelFiles(contextPath, additionalFiles);
     }
 
-    private static void ApplyRenamers(IEnumerable<SqlObjectBase> sqlObjects, List<Schema> renamers)
+    internal static void ApplyRenamers(IEnumerable<SqlObjectBase> sqlObjects, List<Schema> renamers)
     {
         if (renamers == null || renamers.Count == 0)
         {
@@ -295,12 +295,43 @@ public class ReverseEngineerScaffolder : IReverseEngineerScaffolder
             {
                 if (schema.Tables != null && schema.Tables.Exists(t => t.Name == sqlObject.Name))
                 {
-                    sqlObject.NewName = schema.Tables.SingleOrDefault(t => t.Name == sqlObject.Name)?.NewName;
+                    var renamer = schema.Tables.SingleOrDefault(t => t.Name == sqlObject.Name);
+
+                    sqlObject.NewName = renamer?.NewName;
+
+                    if (sqlObject is Routine routine)
+                    {
+                        ApplyResultColumnRenamers(routine, renamer?.Columns);
+                    }
                 }
                 else if (!string.IsNullOrEmpty(schema.TableRegexPattern) && schema.TablePatternReplaceWith != null)
                 {
                     sqlObject.NewName = RegexNameReplace(schema.TableRegexPattern, sqlObject.Name, schema.TablePatternReplaceWith);
                 }
+            }
+        }
+    }
+
+    private static void ApplyResultColumnRenamers(Routine routine, List<ColumnNamer> columnRenamers)
+    {
+        if (columnRenamers == null || columnRenamers.Count == 0)
+        {
+            return;
+        }
+
+        if (routine.SupportsMultipleResultSet)
+        {
+            // Multiple result sets are read with Dapper, which ignores [Column] and maps by property name only.
+            return;
+        }
+
+        foreach (var resultElement in routine.Results.SelectMany(r => r))
+        {
+            var newName = columnRenamers.Find(c => c.Name == resultElement.Name)?.NewName;
+
+            if (!string.IsNullOrEmpty(newName))
+            {
+                resultElement.NewName = newName;
             }
         }
     }
