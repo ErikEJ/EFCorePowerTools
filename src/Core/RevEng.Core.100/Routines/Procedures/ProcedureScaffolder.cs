@@ -410,7 +410,7 @@ public abstract class ProcedureScaffolder : IRoutineScaffolder
 
             if (scaffolderOptions.UseTypedTvpParameters && model.Routines.Any(r => r.Parameters.Any(p => p.TvpColumns?.Count > 0)))
             {
-                GenerateToDataTableExtension();
+                GenerateToDataTableExtension(scaffolderOptions.NullableReferences);
             }
 
             Sb.AppendLine("}");
@@ -485,7 +485,7 @@ public abstract class ProcedureScaffolder : IRoutineScaffolder
         }
     }
 
-    private void GenerateToDataTableExtension()
+    private void GenerateToDataTableExtension(bool nullableReferences)
     {
         Sb.AppendLine();
         using (Sb.Indent())
@@ -506,7 +506,7 @@ public abstract class ProcedureScaffolder : IRoutineScaffolder
                     Sb.AppendLine("{");
                     using (Sb.Indent())
                     {
-                        Sb.AppendLine("propertyType = Nullable.GetUnderlyingType(propertyType);");
+                        Sb.AppendLine($"propertyType = Nullable.GetUnderlyingType(propertyType){(nullableReferences ? " ?? prop.PropertyType" : string.Empty)};");
                     }
 
                     Sb.AppendLine("}");

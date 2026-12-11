@@ -70,6 +70,48 @@ namespace UnitTests
         }
 
         [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ScaffoldModel_WhenTypedTvp_UsesPropertyTypeNullabilityMatchingOptions(bool nullableReferences)
+        {
+            var scaffolder = CreateScaffolder();
+            var procedure = CreateProcedureWithUdtParameter();
+            procedure.Parameters[0] = new ModuleParameter
+            {
+                Name = "items",
+                StoreType = "structured",
+                TypeName = "ItemType",
+                TypeSchemaName = "dbo",
+                Nullable = true,
+                TvpColumns = new List<ModuleResultElement>
+                {
+                    new() { Name = "Id", StoreType = "int", Nullable = true },
+                },
+            };
+            var model = new RoutineModel
+            {
+                Routines = new List<Routine> { procedure },
+                Errors = new List<string>(),
+            };
+            var options = CreateScaffolderOptions();
+            options.NullableReferences = nullableReferences;
+            options.UseTypedTvpParameters = true;
+            var errors = new List<string>();
+            var schemas = new List<string>();
+
+            var result = scaffolder.ScaffoldModel(model, options, schemas, ref errors);
+            var code = result.ContextFile.Code;
+
+            Assert.Empty(errors);
+            Assert.Contains("private static DataTable ToDataTable<T>(IEnumerable<T> items)", code);
+            Assert.Contains(nullableReferences
+                ? "propertyType = Nullable.GetUnderlyingType(propertyType) ?? prop.PropertyType;"
+                : "propertyType = Nullable.GetUnderlyingType(propertyType);", code);
+            Assert.Contains("dataTable.Columns.Add(prop.Name, propertyType);", code);
+            Assert.Contains("values[i] = properties[i].GetValue(item) ?? DBNull.Value;", code);
+        }
+
+        [Theory]
         [InlineData(false, false)]
         [InlineData(false, true)]
         [InlineData(true, false)]
