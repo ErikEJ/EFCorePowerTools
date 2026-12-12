@@ -72,6 +72,32 @@ namespace UnitTests
             Assert.DoesNotContain("[Column(\"Unchanged\")]", code);
         }
 
+        [Theory]
+        [InlineData("Result-Column", "ResultColumn")]
+        [InlineData("class", "@class")]
+        [InlineData("1st Value", "_1stValue")]
+        public void ScaffoldModel_WhenResultColumnNewNameIsNotAValidIdentifier_EmitsValidPropertyName(string newName, string expectedPropertyName)
+        {
+            var procedure = new Procedure
+            {
+                Schema = "dbo",
+                Name = "GetThings",
+                HasValidResultSet = true,
+                Results = new List<List<ModuleResultElement>>
+                {
+                    new() { new ModuleResultElement { Name = "thing_value", StoreType = "int", Ordinal = 1 } },
+                },
+            };
+
+            AddReturnValue(procedure);
+            ReverseEngineerScaffolder.ApplyRenamers(new[] { procedure }, Renamers("GetThings", null, ("thing_value", newName)));
+
+            var code = ResultClass(CreateProcedureScaffolder(), procedure, CreateScaffolderOptions(), "GetThingsResult");
+
+            Assert.Contains("[Column(\"thing_value\")]", code);
+            Assert.Contains($"public int {expectedPropertyName} {{ get; set; }}", code);
+        }
+
         [Fact]
         public void ScaffoldModel_WhenProcedureHasMultipleResultSets_KeepsDatabaseColumnNames()
         {
