@@ -94,7 +94,19 @@ public class Scaffolder
 
         foreach (var property in resultElements.OrderBy(e => e.Ordinal))
         {
-            var propertyNameAndAttribute = ScaffoldHelper.GeneratePropertyName(property.Name, Code, usePascalCase);
+            Tuple<string, string> propertyNameAndAttribute;
+            if (string.IsNullOrEmpty(property.NewName))
+            {
+                propertyNameAndAttribute = ScaffoldHelper.GeneratePropertyName(property.Name, Code, usePascalCase);
+            }
+            else
+            {
+                // A renamed column keeps the name chosen in efpt.renaming.json, made into a valid C# identifier.
+                var newName = ScaffoldHelper.CreateIdentifier(property.NewName).Item1;
+                propertyNameAndAttribute = new Tuple<string, string>(
+                    newName,
+                    newName.Equals(property.Name, StringComparison.Ordinal) ? null : $"[Column(\"{property.Name}\")]");
+            }
 
             if (property.StoreType == "decimal" && useDecimalDataAnnotation)
             {
