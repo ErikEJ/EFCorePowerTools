@@ -134,6 +134,7 @@ internal sealed class ScaffoldHostedService : HostedService
                     commandOptions,
                     Constants.CodeGeneration,
                     redactedConnectionString);
+                readmeContent += GetSmartRefreshGuidance(scaffoldOptions.IsDacpac, result.EntityErrors.Count == 0);
                 var readmePath = Path.Combine(commandOptions.ProjectPath, "efcpt-readme.md");
                 ReverseEngineerRunner.RetryFileWrite(readmePath, readmeContent, GeneratedFileFormat.From(commandOptions));
                 var fileUri = new Uri(new Uri("file://"), readmePath);
@@ -161,6 +162,13 @@ internal sealed class ScaffoldHostedService : HostedService
 
         return Task.CompletedTask;
     }
+
+    internal static string GetSmartRefreshGuidance(bool isDacpac, bool succeeded) =>
+        isDacpac && succeeded
+            ? "\n\n### Optional: refresh models on build\n\n" +
+              "The third-party [JD.Efcpt.Build](https://github.com/JerrettDavis/JD.Efcpt.Build/blob/main/docs/user-guide/getting-started.md) " +
+              "package can regenerate models when your SQL project changes. Install and configure it in the application project only if you want build-time generation.\n"
+            : string.Empty;
 
     private static void ShowPaths(List<string> paths)
     {

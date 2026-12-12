@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using ErikEJ.EFCorePowerTools;
+using ErikEJ.EFCorePowerTools.HostedServices;
 using Xunit;
 
 namespace NUnitTestCore
@@ -52,10 +53,24 @@ namespace NUnitTestCore
         [Fact]
         public async Task MainAsyncWritesReadmeByDefault()
         {
+            var projectPath = Path.Combine(workDirectory, "App.csproj");
+            const string projectContent = "<Project Sdk=\"Microsoft.NET.Sdk\" />";
+            await File.WriteAllTextAsync(projectPath, projectContent, TestContext.Current.CancellationToken);
+
             var exitCode = await RunEfcptAsync();
 
             Assert.Equal(0, exitCode);
             Assert.True(File.Exists(readmePath));
+            Assert.Contains("JD.Efcpt.Build", await File.ReadAllTextAsync(readmePath, TestContext.Current.CancellationToken));
+            Assert.Equal(projectContent, await File.ReadAllTextAsync(projectPath, TestContext.Current.CancellationToken));
+        }
+
+        [Theory]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        public void SmartRefreshGuidanceIsOnlyForSuccessfulDacpacRuns(bool isDacpac, bool succeeded)
+        {
+            Assert.Empty(ScaffoldHostedService.GetSmartRefreshGuidance(isDacpac, succeeded));
         }
 
         [Fact]
