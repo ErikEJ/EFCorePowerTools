@@ -61,18 +61,6 @@ You can build the .dacpac with `dotnet build` from an SDK-style database project
 
 For including referenced .dacpac files, see [the guide on the wiki](https://github.com/ErikEJ/EFCorePowerTools/wiki/Reverse-Engineering#including-referenced-dacpac-files).
 
-#### Optional: refresh models on build
-
-The third-party [JD.Efcpt.Build](https://github.com/JerrettDavis/JD.Efcpt.Build/blob/main/docs/user-guide/getting-started.md) package can regenerate models when a SQL project changes. This is opt-in: the CLI does not install packages or modify your project.
-
-Choose the SDK-style application or data-access project that owns the generated code, not the database project. Review the package's prerequisites and behavior, then add a reviewed version to that project, for example (replace `VERSION` with the version you chose):
-
-```bash
-dotnet add path/to/MyApp.csproj package JD.Efcpt.Build --version VERSION
-```
-
-The package runs generation during builds and can discover SQL projects; configure `EfcptSqlProj` if discovery selects the wrong project or fails. Keep `efcpt-config.json` in the application project or set `EfcptConfig` to its location, and review output and renaming paths before building to avoid generating duplicate files. A standalone DACPAC without a SQL project uses a different package mode that currently ignores the user-owned config; see the package's [CLI defaults documentation](https://github.com/JerrettDavis/JD.Efcpt.Build/blob/main/docs/user-guide/cli-defaults.md).
-
 ### Configuring options
 
 A configuration file `efcpt-config.json` is created in the current directory, or at the path specified by `--input`. Open this file in your editor to modify the default options. If your editor supports it (for example VS Code), it will provide syntax guidance using the file's `$schema` reference. See the [sample configuration](https://github.com/ErikEJ/EFCorePowerTools/blob/master/samples/efcpt-config.json) and [configuration schema](https://github.com/ErikEJ/EFCorePowerTools/blob/master/samples/efcpt-config.schema.json) for the available keys and value types.
@@ -227,6 +215,18 @@ By default, the generated files use the line endings of the operating system whe
 - `file-charset`: `utf-8-bom` (default) or `utf-8` (without a BOM). These are the same values as the `.editorconfig` `charset` property.
 
 The options apply to the generated code files, `efcpt-readme.md` and `dbdiagram.md`.
+
+#### Optional: refresh models on build
+
+The third-party [JD.Efcpt.Build](https://github.com/JerrettDavis/JD.Efcpt.Build/blob/main/docs/user-guide/getting-started.md) package can regenerate models when a SQL project changes. This is opt-in: the CLI does not install packages or modify your project.
+
+Choose the SDK-style application or data-access project that owns the generated code, not the database project. Review the package's prerequisites and behavior, then add a reviewed version to that project, for example (replace `VERSION` with the version you chose):
+
+```bash
+dotnet add path/to/MyApp.csproj package JD.Efcpt.Build --version VERSION
+```
+
+The package runs generation during builds and can discover SQL projects; configure `EfcptSqlProj` if discovery selects the wrong project or fails. Keep `efcpt-config.json` in the application project or set `EfcptConfig` to its location, and review output and renaming paths before building to avoid generating duplicate files. A standalone DACPAC without a SQL project uses a different package mode that currently ignores the user-owned config; see the package's [CLI defaults documentation](https://github.com/JerrettDavis/JD.Efcpt.Build/blob/main/docs/user-guide/cli-defaults.md).
 
 ### Updating the tool
 
