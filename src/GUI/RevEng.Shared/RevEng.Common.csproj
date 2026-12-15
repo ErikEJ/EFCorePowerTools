@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.Text.Json" Version="9.0.21" />
+    <PackageReference Include="System.Text.Json" Version="9.0.23" />
   </ItemGroup>
 
 </Project>
