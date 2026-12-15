@@ -60,7 +60,7 @@ public class CompareResultViewModel : ViewModelBase, ICompareResultViewModel
 
     public void AddComparisonResult(IEnumerable<CompareLogModel> logs)
     {
-        CompareLogItemViewModel Create(CompareLogModel log, int level)
+        static CompareLogItemViewModel Create(CompareLogModel log, int level)
         {
             return new CompareLogItemViewModel
             {
