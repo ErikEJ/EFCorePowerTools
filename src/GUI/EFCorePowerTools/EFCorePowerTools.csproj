@@ -201,7 +201,7 @@
       <Link>efpt110.exe.zip</Link>
       <IncludeInVSIX>true</IncludeInVSIX>
     </Content>
-    <Content Include="msbuild.sdk.sqlproj.templates.4.4.0.nupkg">
+    <Content Include="msbuild.sdk.sqlproj.templates.5.0.1.nupkg">
       <IncludeInVSIX>true</IncludeInVSIX>
     </Content>
     <None Include="Westwind.WPF.Statusbar\LICENSE.md" />
