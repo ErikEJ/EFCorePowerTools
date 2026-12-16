@@ -34,6 +34,25 @@ namespace UnitTests
             Assert.Equal(expected, connection.CommandTexts.Any(ReadsTemporalType));
         }
 
+        [Theory]
+        [InlineData(110)]
+        [InlineData(130)]
+        [InlineData(170)]
+        public void IndexQueryExcludesHeaps(byte compatibilityLevel)
+        {
+            var options = new ReverseEngineerCommandOptions { DatabaseType = DatabaseType.SQLServer };
+            using var services = new ServiceCollection()
+                .AddLogging()
+                .AddEfpt(options, new List<string>(), new List<string>(), new List<string>())
+                .BuildServiceProvider();
+            using var connection = new RecordingConnection(compatibilityLevel);
+
+            services.GetRequiredService<IDatabaseModelFactory>().Create(connection, new DatabaseModelFactoryOptions());
+
+            var indexQuery = Assert.Single(connection.CommandTexts, c => c.Contains("FROM [sys].[indexes] AS [i]"));
+            Assert.Contains("AND [i].[index_id] > 0", indexQuery);
+        }
+
         private static bool ReadsTemporalType(string commandText)
             => commandText.Replace("0 AS [temporal_type]", string.Empty).Replace("1 AS [temporal_type]", string.Empty)
                 .Contains("temporal_type");
