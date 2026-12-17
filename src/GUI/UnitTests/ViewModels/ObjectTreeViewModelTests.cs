@@ -395,7 +395,7 @@ namespace UnitTests.ViewModels
 
         private static TableModel[] GetDatabaseObjects()
         {
-            IEnumerable<ColumnModel> CreateColumnsWithId()
+            static IEnumerable<ColumnModel> CreateColumnsWithId()
             {
                 return new[]
                 {
@@ -405,7 +405,7 @@ namespace UnitTests.ViewModels
                 };
             }
 
-            IEnumerable<ColumnModel> CreateColumnsWithoutId()
+            static IEnumerable<ColumnModel> CreateColumnsWithoutId()
             {
                 return new[]
                 {

@@ -139,7 +139,7 @@ namespace UnitTests.ViewModels
 
         private static ISchemaInformationViewModel[] GetDatabaseObjects()
         {
-            TableInformationViewModel CreateTable(string tableSchema, string name, bool selected)
+            static TableInformationViewModel CreateTable(string tableSchema, string name, bool selected)
             {
                 var messenger = new Mock<IMessenger>();
                 messenger.SetupAllProperties();
@@ -154,7 +154,7 @@ namespace UnitTests.ViewModels
                 return result;
             }
 
-            ColumnInformationViewModel CreateColumn(string name, bool isPrimaryKey, bool isForeignKey, bool selected)
+            static ColumnInformationViewModel CreateColumn(string name, bool isPrimaryKey, bool isForeignKey, bool selected)
             {
                 var messenger = new Mock<IMessenger>();
                 messenger.SetupAllProperties();
