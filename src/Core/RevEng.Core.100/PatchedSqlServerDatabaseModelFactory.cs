@@ -765,6 +765,8 @@ SELECT
     [dc].[definition] AS [default_sql],
     [dc].[name] AS [default_constraint_name],
     [dc].[is_system_named] AS [default_constraint_is_system_named],
+    CAST(CASE WHEN ([c].[default_object_id] <> 0 AND [dc].[object_id] IS NULL)
+        OR ([c].[default_object_id] = 0 AND [tp].[default_object_id] <> 0) THEN 1 ELSE 0 END AS bit) AS [has_bound_default],
     [cc].[definition] AS [computed_sql],
     [cc].[is_persisted] AS [computed_is_persisted],
     CAST([e].[value] AS nvarchar(MAX)) AS [comment],
@@ -836,6 +838,7 @@ LEFT JOIN [sys].[default_constraints] AS [dc] ON [c].[object_id] = [dc].[parent_
                 var defaultValueSql = dataRecord.GetValueOrDefault<string>("default_sql");
                 var defaultConstraintName = dataRecord.GetValueOrDefault<string>("default_constraint_name");
                 var defaultConstraintIsSystemNamed = dataRecord.GetValueOrDefault<bool>("default_constraint_is_system_named");
+                var hasBoundDefault = dataRecord.GetValueOrDefault<bool>("has_bound_default");
                 var computedValue = dataRecord.GetValueOrDefault<string>("computed_sql");
                 var computedIsPersisted = dataRecord.GetValueOrDefault<bool>("computed_is_persisted");
                 var comment = dataRecord.GetValueOrDefault<string>("comment");
@@ -893,7 +896,7 @@ LEFT JOIN [sys].[default_constraints] AS [dc] ON [c].[object_id] = [dc].[parent_
                     IsStored = computedIsPersisted,
                     Comment = comment,
                     Collation = collation == databaseCollation ? null : collation,
-                    ValueGenerated = isIdentity
+                    ValueGenerated = isIdentity || hasBoundDefault
                         ? ValueGenerated.OnAdd
                         : storeType == "rowversion"
                             ? ValueGenerated.OnAddOrUpdate
