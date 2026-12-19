@@ -31,9 +31,31 @@ namespace UnitTests
 
             services.GetRequiredService<IDatabaseModelFactory>().Create(connection, new DatabaseModelFactoryOptions());
 
-            var indexQuery = Assert.Single(connection.CommandTexts, c => c.Contains("[TablesAndViews]"));
-            Assert.Equal(expected, ReadsTemporalType(indexQuery));
+            var indexQuery = Assert.Single(connection.CommandTexts, c => c.Contains("FROM [sys].[indexes] AS [i]"));
+            Assert.Equal(expected, indexQuery.Contains("[c].[is_hidden] = 1"));
             Assert.Equal(expected, connection.CommandTexts.Any(ReadsTemporalType));
+        }
+
+        [Theory]
+        [InlineData(110)]
+        [InlineData(130)]
+        [InlineData(170)]
+        public void IndexQueryOnlyIncludesTablesWhileViewsAreStillScaffolded(byte compatibilityLevel)
+        {
+            var options = new ReverseEngineerCommandOptions { DatabaseType = DatabaseType.SQLServer };
+            using var services = new ServiceCollection()
+                .AddLogging()
+                .AddEfpt(options, new List<string>(), new List<string>(), new List<string>())
+                .BuildServiceProvider();
+            using var connection = new RecordingConnection(compatibilityLevel);
+
+            services.GetRequiredService<IDatabaseModelFactory>().Create(connection, new DatabaseModelFactoryOptions());
+
+            var indexQuery = Assert.Single(connection.CommandTexts, c => c.Contains("FROM [sys].[indexes] AS [i]"));
+            Assert.Contains("JOIN [sys].[tables] AS [t] ON [i].[object_id] = [t].[object_id]", indexQuery);
+            Assert.DoesNotContain("[sys].[views]", indexQuery);
+            Assert.DoesNotContain("[TablesAndViews]", indexQuery);
+            Assert.Contains(connection.CommandTexts, c => c.Contains("FROM [sys].[views] AS [v]") && c.Contains("'view' AS [type]"));
         }
 
         [Theory]
