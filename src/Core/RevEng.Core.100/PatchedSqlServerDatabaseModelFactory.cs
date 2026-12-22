@@ -905,6 +905,11 @@ LEFT JOIN [sys].[default_constraints] AS [dc] ON [c].[object_id] = [dc].[parent_
 #pragma warning restore IDE0034 // Simplify 'default' expression
                 };
 
+                if (hasBoundDefault && !isIdentity)
+                {
+                    column[SqlServerAnnotationNames.ValueGenerationStrategy] = SqlServerValueGenerationStrategy.None;
+                }
+
                 if (storeType == "rowversion")
                 {
                     // Note: annotation name must match `ScaffoldingAnnotationNames.ConcurrencyToken`

@@ -4,8 +4,10 @@ using System.Data;
 using System.Data.Common;
 using System.Linq;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Scaffolding;
+using Microsoft.EntityFrameworkCore.Scaffolding.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using RevEng.Common;
 using RevEng.Core;
@@ -101,6 +103,13 @@ namespace UnitTests
             Assert.Null(columns.Single(c => c.Name == "Plain").ValueGenerated);
             Assert.Null(columns.Single(c => c.Name == "Constrained").ValueGenerated);
             Assert.Equal("('ordinary')", columns.Single(c => c.Name == "Constrained").DefaultValueSql);
+            Assert.Equal(ValueGenerated.OnAdd, columns.Single(c => c.Name == "Id").ValueGenerated);
+            Assert.Equal(ValueGenerated.OnAdd, columns.Single(c => c.Name == "NumericBound").ValueGenerated);
+            Assert.Null(columns.Single(c => c.Name == "NumericBound").DefaultValueSql);
+
+            var table = Assert.Single(database.Tables);
+            table.PrimaryKey = new DatabasePrimaryKey { Table = table };
+            table.PrimaryKey.Columns.Add(columns.Single(c => c.Name == "Id"));
 
             var query = Assert.Single(connection.CommandTexts, c => c.Contains("AS [has_bound_default]"));
             Assert.Contains("[c].[default_object_id] <> 0 AND [dc].[object_id] IS NULL", query);
@@ -112,6 +121,8 @@ namespace UnitTests
             Assert.Equal(ValueGenerated.OnAdd, entity.FindProperty("Inherited").ValueGenerated);
             Assert.Equal(ValueGenerated.Never, entity.FindProperty("BeforeBinding").ValueGenerated);
             Assert.Equal(ValueGenerated.Never, entity.FindProperty("Plain").ValueGenerated);
+            Assert.Null(entity.FindProperty("Id")["SqlServer:ValueGenerationStrategy"]);
+            Assert.Equal(SqlServerValueGenerationStrategy.None, entity.FindProperty("NumericBound")["SqlServer:ValueGenerationStrategy"]);
 
             var codeOptions = new ModelCodeGenerationOptions
             {
@@ -128,6 +139,36 @@ namespace UnitTests
             Assert.Matches(@"entity\.Property\(e => e\.Inherited\)[^;]*\.ValueGeneratedOnAdd\(\)", code);
             Assert.DoesNotMatch(@"entity\.Property\(e => e\.BeforeBinding\)[^;]*\.ValueGeneratedOnAdd\(\)", code);
             Assert.Matches(@"entity\.Property\(e => e\.Constrained\)[^;]*\.HasDefaultValue", code);
+            Assert.Matches(@"entity\.Property\(e => e\.NumericBound\)[^;]*\.ValueGeneratedOnAdd\(\)[^;]*\.HasAnnotation\(""SqlServer:ValueGenerationStrategy"", SqlServerValueGenerationStrategy\.None\)", code);
+
+            using var context = new BoundDefaultContext();
+            var runtimeEntity = context.Model.FindEntityType(typeof(BoundDefaultEntity));
+            Assert.Equal(SqlServerValueGenerationStrategy.IdentityColumn, SqlServerPropertyExtensions.GetValueGenerationStrategy(runtimeEntity.FindProperty("Id")));
+            Assert.Equal(SqlServerValueGenerationStrategy.None, SqlServerPropertyExtensions.GetValueGenerationStrategy(runtimeEntity.FindProperty("NumericBound")));
+            var createScript = context.Database.GenerateCreateScript();
+            Assert.Contains("[Id] int NOT NULL IDENTITY", createScript);
+            Assert.Contains("[NumericBound] int NOT NULL", createScript);
+            Assert.DoesNotContain("[NumericBound] int NOT NULL IDENTITY", createScript);
+        }
+
+        private sealed class BoundDefaultEntity
+        {
+            public int Id { get; set; }
+
+            public int NumericBound { get; set; }
+        }
+
+        private sealed class BoundDefaultContext : DbContext
+        {
+            protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+                => optionsBuilder.UseSqlServer("Server=localhost;Database=Test;Integrated Security=true;TrustServerCertificate=true");
+
+            protected override void OnModelCreating(ModelBuilder modelBuilder)
+            {
+                modelBuilder.Entity<BoundDefaultEntity>().Property(e => e.NumericBound)
+                    .ValueGeneratedOnAdd()
+                    .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.None);
+            }
         }
 
         private static bool ReadsTemporalType(string commandText)
@@ -244,17 +285,18 @@ namespace UnitTests
                             columns.Columns.Add(name, typeof(bool));
                         }
 
-                        foreach (var name in new[] { "Bound", "Inherited", "BeforeBinding", "Plain", "Constrained" })
+                        foreach (var name in new[] { "Id", "NumericBound", "Bound", "Inherited", "BeforeBinding", "Plain", "Constrained" })
                         {
                             var row = columns.NewRow();
                             row["table_schema"] = "dbo";
                             row["table_name"] = "Example";
                             row["column_name"] = name;
                             row["type_schema"] = "sys";
-                            row["type_name"] = "varchar";
+                            row["type_name"] = name == "Id" || name == "NumericBound" ? "int" : "varchar";
                             row["ordinal"] = columns.Rows.Count + 1;
                             row["max_length"] = 50;
-                            row["has_bound_default"] = name == "Bound" || name == "Inherited";
+                            row["is_identity"] = name == "Id";
+                            row["has_bound_default"] = name == "NumericBound" || name == "Bound" || name == "Inherited";
                             if (name == "Constrained")
                             {
                                 row["default_sql"] = "('ordinary')";

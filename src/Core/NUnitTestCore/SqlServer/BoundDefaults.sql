@@ -2,6 +2,9 @@
 CREATE DEFAULT dbo.NameExperimentDefault AS ' ';
 GO
 
+CREATE DEFAULT dbo.NameExperimentNumericDefault AS 0;
+GO
+
 CREATE TYPE dbo.NameExperimentName FROM varchar(50) NOT NULL;
 GO
 
@@ -21,24 +24,27 @@ CREATE TABLE dbo.NameExperiment
     MiddleName varchar(50) NOT NULL,
     TypeDefault dbo.NameExperimentName NOT NULL,
     TypeOverride dbo.NameExperimentName NOT NULL CONSTRAINT DF_NameExperiment_TypeOverride DEFAULT ('override'),
+    Suffix int NOT NULL,
     LastName varchar(50) NOT NULL CONSTRAINT DF_NameExperiment_LastName DEFAULT ('ordinary'),
     PlainName varchar(50) NOT NULL
 );
 GO
 
 EXEC sys.sp_bindefault N'dbo.NameExperimentDefault', N'dbo.NameExperiment.MiddleName';
+EXEC sys.sp_bindefault N'dbo.NameExperimentNumericDefault', N'dbo.NameExperiment.Suffix';
 GO
 
 CREATE VIEW dbo.NameExperimentView AS SELECT TypeDefault FROM dbo.NameExperiment;
 GO
 
--- Only MiddleName and TypeDefault have bound defaults.
+-- MiddleName, TypeDefault and Suffix have bound defaults; Id alone is an identity.
 IF EXISTS
 (
     SELECT 1
     FROM (VALUES
         (N'dbo.NameExperiment', N'MiddleName', 1),
         (N'dbo.NameExperiment', N'TypeDefault', 1),
+        (N'dbo.NameExperiment', N'Suffix', 1),
         (N'dbo.NameExperiment', N'TypeOverride', 0),
         (N'dbo.NameExperiment', N'LastName', 0),
         (N'dbo.NameExperiment', N'PlainName', 0),
