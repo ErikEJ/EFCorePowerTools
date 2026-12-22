@@ -15,19 +15,21 @@ CREATE TABLE dbo.NameExperimentBeforeBinding
 );
 GO
 
-EXEC sys.sp_bindefault N'dbo.NameExperimentDefault', N'dbo.NameExperimentName', 'futureonly';
-GO
-
 CREATE TABLE dbo.NameExperiment
 (
     Id int IDENTITY PRIMARY KEY,
     MiddleName varchar(50) NOT NULL,
-    TypeDefault dbo.NameExperimentName NOT NULL,
     TypeOverride dbo.NameExperimentName NOT NULL CONSTRAINT DF_NameExperiment_TypeOverride DEFAULT ('override'),
     Suffix int NOT NULL,
     LastName varchar(50) NOT NULL CONSTRAINT DF_NameExperiment_LastName DEFAULT ('ordinary'),
     PlainName varchar(50) NOT NULL
 );
+GO
+
+EXEC sys.sp_bindefault N'dbo.NameExperimentDefault', N'dbo.NameExperimentName', 'futureonly';
+GO
+
+ALTER TABLE dbo.NameExperiment ADD TypeDefault dbo.NameExperimentName NOT NULL;
 GO
 
 EXEC sys.sp_bindefault N'dbo.NameExperimentDefault', N'dbo.NameExperiment.MiddleName';
