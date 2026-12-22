@@ -765,8 +765,8 @@ SELECT
     [dc].[definition] AS [default_sql],
     [dc].[name] AS [default_constraint_name],
     [dc].[is_system_named] AS [default_constraint_is_system_named],
-    CAST(CASE WHEN ([c].[default_object_id] <> 0 AND [dc].[object_id] IS NULL)
-        OR ([c].[default_object_id] = 0 AND [tp].[default_object_id] <> 0) THEN 1 ELSE 0 END AS bit) AS [has_bound_default],
+    CAST(CASE WHEN [c].[default_object_id] <> 0 AND [dc].[object_id] IS NULL
+        THEN 1 ELSE 0 END AS bit) AS [has_bound_default],
     [cc].[definition] AS [computed_sql],
     [cc].[is_persisted] AS [computed_is_persisted],
     CAST([e].[value] AS nvarchar(MAX)) AS [comment],
